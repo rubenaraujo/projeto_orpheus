@@ -129,7 +129,24 @@ async function autoSplit(audio) {
   btn.disabled = false; btn.classList.remove('busy');
 }
 
+const TS_LINE = /(?:^|\s)(?:\d{1,2}:)?\d{1,2}:\d{2}(?=\s|$|[-–—:)\]])/;
+async function prefillTimestamps() {
+  const ta = $('ts'), msg = $('tsMsg');
+  if (!videoId || ta.value.trim()) return;
+  const id = videoId;
+  msg.textContent = tr('A carregar a descrição…');
+  try {
+    const j = await api('/info?v=' + id);
+    if (id !== videoId || ta.value.trim()) return;
+    const lines = (j.description || '').split('\n').filter(l => TS_LINE.test(l)).map(l => l.trim());
+    if (lines.length) { ta.value = lines.join('\n'); msg.textContent = tr('Tempos encontrados na descrição. Revê e cria as secções.'); }
+    else msg.textContent = tr('A descrição não tem tempos. Escreve um por linha ou usa "Dividir automaticamente".');
+  } catch (e) { msg.textContent = ''; }
+}
+$('ts').closest('details').addEventListener('toggle', e => { if (e.target.open) prefillTimestamps(); });
+
 function parseTimestamps() {
+  if (!$('ts').value.trim()) return toast('Escreve ou cola tempos primeiro (um por linha, ex.: 0:32 Verso).', 'err');
   if (!player) return toast('Carrega um vídeo primeiro.', 'err');
   if (!duration) duration = player.getDuration() || 0;
   if (!duration) return toast('Dá play ao vídeo uma vez primeiro, para eu saber a duração.', 'err');
@@ -141,6 +158,7 @@ function parseTimestamps() {
     const name = line.replace(m[0], '').replace(/^[\s\-–—:•.)\]]+|[\s\-–—:(\[]+$/g, '') || 'Parte';
     found.push({ name, a: t });
   });
+  if (!found.length) return toast('Não encontrei tempos no texto (formato: 0:32 Verso).', 'err');
   found.sort((x, y) => x.a - y.a);
   addSections(found.map((f, i) => ({ name: f.name, a: f.a, b: i + 1 < found.length ? found[i + 1].a : duration })).filter(x => x.b > x.a));
 }

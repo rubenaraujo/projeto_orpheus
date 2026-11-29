@@ -15,6 +15,7 @@ function renderAll() {
   $('selAll').textContent = sections.every(x => !x.off) ? tr('Nenhuma') : tr('Todas');
   renderFs();
   $('empty').style.display = sections.length ? 'none' : '';
+  $('cnt').closest('.panel').classList.toggle('has-secs', sections.length > 0);
   const scBox = $('list').parentElement, scTop = scBox.scrollTop;
   $('list').innerHTML = '';
   sections.forEach((s, i) => {
@@ -26,7 +27,7 @@ function renderAll() {
       '<button class="grip" title="' + tr('Arrastar para reordenar') + '" aria-label="' + tr('Arrastar para reordenar') + '">' + ico('grip') + '</button>' +
       '<button class="chk" aria-pressed="' + !s.off + '" title="' + tr('Incluir na reprodução') + '" aria-label="' + tr('Incluir na reprodução') + '">' + ico('check') + '</button>' +
       '<button class="go" title="' + tr(playing ? 'Pausar' : 'Tocar só esta secção') + '" aria-label="' + tr(playing ? 'Pausar' : 'Tocar') + '">' + ico(playing ? 'pause' : 'play') + '</button>' +
-      '<div class="name"><input aria-label="' + tr('Nome da secção') + '"><small>' + (i + 1) + ' · ' + fmt(s.a) + ' – ' + fmt(s.b) + '</small></div>' +
+      '<div class="name"><input aria-label="' + tr('Nome da secção') + '"><small><span class="tm">' + (i + 1) + ' · ' + fmt(s.a) + ' – ' + fmt(s.b) + '</span>' + (s.st ? ' · <span class="stlbl ' + s.st + '">' + tr(s.st === 'done' ? 'dominada' : 'a trabalhar') + '</span>' : '') + '</small></div>' +
       '<div class="acts">' +
         '<button class="stbtn ' + (s.st || '') + '" title="' + tr(ST_LBL[s.st || '']) + '" aria-label="' + tr(ST_LBL[s.st || '']) + '"><i></i></button>' +
         '<button class="icon noteBtn' + (s.note ? ' has' : '') + '" title="' + tr('Detalhes: tempos e notas') + '" aria-label="' + tr('Detalhes da secção') + '">' + ico('note') + '</button>' +
